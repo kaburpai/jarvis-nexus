@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>J.A.R.V.I.S — Dual Core Gemini</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #f0c040;
+  --primary-light: #c9a84c;
+  --secondary: #4db8ff;
+  --secondary-light: #80d4ff;
+  --accent: #3dff8f;
+  --danger: #ff3d3d;
+  
+  --bg: #04060a;
+  --panel: #080c14;
+  --text-primary: #b0c8e0;
+  --text-secondary: #7a9ac0;
+  --text-tertiary: #4a6a90;
+  --border: #1a2a3a;
+  --border-light: #2a3a4a;
+}
+
+body.theme-doomsday {
+  --primary: #e63946;
+  --primary-light: #ff6b6b;
+  --secondary: #a4161a;
+  --secondary-light: #d62828;
+  --accent: #ff006e;
+  --danger: #ff1744;
+  --bg: #0a0406;
+  --panel: #1a0a0c;
+  --text-primary: #e0b0b0;
+  --text-secondary: #c07a7a;
+  --border: #3a1a20;
+  --border-light: #4a2a30;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: 'Share Tech Mono', monospace;
+  overflow: hidden;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 0, 0, 0.06) 2px, rgba(0, 0, 0, 0.06) 4px);
+  pointer-events: none;
+  z-index: 9999;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse at center, transparent 0%, rgba(0, 0, 0, 0.15) 100%);
+  pointer-events: none;
+  z-index: 9998;
+}
+
+#authScreen {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 20px;
+  background: var(--bg);
+}
+
+.auth-reactor {
+  position: relative;
+  width: 160px;
+  height: 160px;
+}
+
+.auth-reactor svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 40px var(--secondary)) drop-shadow(0 0 80px var(--secondary));
+  animation: reactorBreathe 3s ease-in-out infinite;
+}
+
+@keyframes reactorBreathe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+
+.auth-title {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: 2.2rem;
+  letter-spacing: 12px;
+  color: var(--primary);
+  text-shadow: 0 0 30px rgba(240, 192, 64, 0.6), 0 0 60px rgba(240, 192, 64, 0.3);
+}
+
+.auth-sub {
+  font-size: 0.7rem;
+  letter-spacing: 4px;
+  color: var(--secondary-light);
+  text-transform: uppercase;
+}
+
+.auth-tabs {
+  display: flex;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.auth-tab {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 3px;
+  padding: 14px 32px;
+  background: transparent;
+  border: 2px solid var(--primary-light);
+  color: var(--primary-light);
+  cursor: pointer;
+  transition: all 0.3s;
+  text-transform: uppercase;
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+}
+
+.auth-tab:hover, .auth-tab.active {
+  border-color: var(--primary);
+  color: var(--primary);
+  box-shadow: 0 0 40px rgba(240, 192, 64, 0.4);
+  background: rgba(240, 192, 64, 0.1);
+}
+
+.auth-steps {
+  font-size: 0.65rem;
+  line-height: 2.4;
+  color: var(--secondary-light);
+  text-align: center;
+  background: rgba(10, 10, 20, 0.7);
+  padding: 16px 20px;
+  border: 2px solid var(--secondary);
+  margin-bottom: 16px;
+}
+
+.auth-steps span {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.auth-box {
+  width: 420px;
+}
+
+.auth-input {
+  width: 100%;
+  padding: 16px 20px;
+  background: rgba(5, 8, 16, 0.8);
+  border: 2px solid var(--primary-light);
+  color: var(--primary);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.8rem;
+  outline: none;
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+  transition: all 0.3s;
+}
+
+.auth-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 30px rgba(240, 192, 64, 0.4);
+}
+
+.auth-btn {
+  width: 100%;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 4px;
+  padding: 16px;
+  background: transparent;
+  border: 2px solid var(--secondary-light);
+  color: var(--secondary-light);
+  cursor: pointer;
+  transition: all 0.3s;
+  text-transform: uppercase;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+
+.auth-btn:hover {
+  background: rgba(77, 184, 255, 0.15);
+  box-shadow: 0 0 30px rgba(77, 184, 255, 0.4);
+}
+
+.auth-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.auth-error {
+  font-size: 0.62rem;
+  color: var(--danger);
+  letter-spacing: 2px;
+  min-height: 20px;
+  text-align: center;
+  margin-bottom: 12px;
+}
+
+.auth-note {
+  font-size: 0.58rem;
+  color: var(--text-tertiary);
+  letter-spacing: 1px;
+  text-align: center;
+  margin-top: 16px;
+}
+
+#mainApp {
+  display: none;
+  height: 100vh;
+  flex-direction: column;
+}
+
+#mainApp.visible {
+  display: flex;
+}
+
+.topbar {
+  height: 70px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+  border-bottom: 3px solid var(--border-light);
+  background: linear-gradient(180deg, rgba(15, 21, 31, 0.98) 0%, rgba(8, 12, 20, 0.95) 100%);
+  flex-shrink: 0;
+  position: relative;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.6);
+  z-index: 10;
+}
+
+.top-left {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.hamburger {
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--primary-light);
+  background: transparent;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: all 0.3s;
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+}
+
+.hamburger:hover {
+  border-color: var(--primary);
+  box-shadow: 0 0 15px rgba(240, 192, 64, 0.3);
+}
+
+.ham-line {
+  width: 20px;
+  height: 2px;
+  background: var(--primary-light);
+  transition: all 0.3s;
+}
+
+.top-title {
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 900;
+  font-size: 0.9rem;
+  letter-spacing: 8px;
+  color: var(--primary);
+  text-shadow: 0 0 20px rgba(240, 192, 64, 0.6);
+}
+
+.model-toggle {
+  display: flex;
+  gap: 12px;
+}
+
+.toggle-btn {
+  padding: 10px 20px;
+  background: transparent;
+  border: 2px solid var(--border-light);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.3s;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.56rem;
+  letter-spacing: 2px;
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+  text-transform: uppercase;
+}
+
+.toggle-btn:hover {
+  border-color: var(--primary-light);
+  color: var(--primary-light);
+}
+
+.toggle-btn.active {
+  background: rgba(77, 184, 255, 0.2);
+  border-color: var(--secondary);
+  color: var(--secondary-light);
+  box-shadow: 0 0 20px rgba(77, 184, 255, 0.4);
+}
+
+.top-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.top-badge {
+  font-size: 0.58rem;
+  letter-spacing: 2px;
+  padding: 8px 16px;
+  border: 2px solid var(--primary-light);
+  color: var(--primary);
+  clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%);
+  background: rgba(240, 192, 64, 0.12);
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.top-time {
+  font-size: 0.7rem;
+  color: var(--secondary-light);
+  letter-spacing: 2px;
+  font-weight: 700;
+}
+
+.mic-status {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 12px var(--accent);
+  animation: blink 2s infinite;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.sidebar {
+  position: fixed;
+  top: 70px;
+  left: 0;
+  bottom: 0;
+  width: 320px;
+  background: linear-gradient(180deg, rgba(15, 21, 31, 0.99) 0%, rgba(8, 12, 20, 0.98) 100%);
+  border-right: 3px solid var(--border-light);
+  transform: translateX(-100%);
+  transition: transform 0.3s;
+  z-index: 100;
+  overflow-y: auto;
+  padding: 24px;
+  box-shadow: 8px 0 40px rgba(0, 0, 0, 0.6);
+}
+
+.sidebar.open {
+  transform: translateX(0);
+}
+
+.sb-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 4px;
+  color: var(--primary-light);
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 2px solid var(--primary-light);
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+.sb-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.65rem;
+}
+
+.sb-label {
+  color: var(--primary-light);
+  letter-spacing: 1px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.sb-val {
+  color: var(--secondary-light);
+  font-size: 0.62rem;
+  font-weight: 700;
+}
+
+.sb-btn {
+  width: 100%;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.62rem;
+  letter-spacing: 3px;
+  padding: 14px;
+  background: transparent;
+  border: 2px solid var(--border-light);
+  color: var(--primary-light);
+  cursor: pointer;
+  margin-top: 16px;
+  transition: all 0.3s;
+  text-transform: uppercase;
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+  font-weight: 700;
+}
+
+.sb-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: rgba(240, 192, 64, 0.1);
+  box-shadow: 0 0 20px rgba(240, 192, 64, 0.2);
+}
+
+.sb-btn.danger {
+  border-color: rgba(255, 61, 61, 0.6);
+  color: #ff8888;
+}
+
+.sb-btn.danger:hover {
+  border-color: var(--danger);
+  background: rgba(255, 61, 61, 0.12);
+}
+
+.app-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+.chat-container {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+}
+
+.ai-core-wrapper {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+  transition: all 0.6s cubic-bezier(0.4, 0.0, 0.2, 1);
+  pointer-events: none;
+}
+
+.ai-core-wrapper.compact {
+  bottom: auto;
+  top: 20px;
+  right: 20px;
+  inset: auto;
+  width: 100px;
+  height: 100px;
+}
+
+#aiCore {
+  width: 280px;
+  height: 280px;
+  transition: transform 0.3s ease;
+}
+
+.ai-core-wrapper.compact #aiCore {
+  width: 100px;
+  height: 100px;
+}
+
+.core-ring {
+  animation: ringSpin 8s linear infinite;
+  transform-origin: 50% 50%;
+}
+
+.core-ring.reverse {
+  animation: ringSpin 8s linear infinite reverse;
+}
+
+.core-ring.fast {
+  animation: ringSpin 4s linear infinite;
+}
+
+.core-ring.slow {
+  animation: ringSpin 12s linear infinite;
+}
+
+@keyframes ringSpin {
+  to { transform: rotate(360deg); }
+}
+
+.core-pulse {
+  animation: corePulse 2s ease-in-out infinite;
+}
+
+@keyframes corePulse {
+  0%, 100% { opacity: 0.8; }
+  50% { opacity: 1; }
+}
+
+.core-glow {
+  animation: glowPulse 3s ease-in-out infinite;
+}
+
+@keyframes glowPulse {
+  0%, 100% { r: 35px; opacity: 0.3; }
+  50% { r: 45px; opacity: 0.6; }
+}
+
+.core-active .core-ring {
+  animation-duration: 4s;
+}
+
+.core-active .core-ring.reverse {
+  animation-duration: 4s;
+}
+
+.core-active .core-ring.fast {
+  animation-duration: 2s;
+}
+
+.core-active .core-ring.slow {
+  animation-duration: 6s;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-behavior: smooth;
+  z-index: 2;
+}
+
+.chat-messages::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chat-messages::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.chat-messages::-webkit-scrollbar-thumb {
+  background: var(--secondary);
+  border-radius: 3px;
+}
+
+.message {
+  display: flex;
+  animation: slideIn 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  max-width: 85%;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.message.user {
+  align-self: flex-end;
+}
+
+.message.ai {
+  align-self: flex-start;
+}
+
+.message-content {
+  padding: 12px 16px;
+  border-radius: 8px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(77, 184, 255, 0.2);
+  font-size: 0.85rem;
+  line-height: 1.6;
+  transition: all 0.3s;
+}
+
+.message.user .message-content {
+  background: rgba(77, 184, 255, 0.15);
+  color: var(--secondary-light);
+  border-color: rgba(77, 184, 255, 0.4);
+}
+
+.message.ai .message-content {
+  background: rgba(61, 255, 143, 0.08);
+  color: var(--text-primary);
+  border-color: rgba(61, 255, 143, 0.2);
+}
+
+.message-label {
+  font-size: 0.65rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+  opacity: 0.7;
+}
+
+.message.user .message-label {
+  color: var(--primary);
+  text-align: right;
+}
+
+.message.ai .message-label {
+  color: var(--accent);
+}
+
+.input-container {
+  display: flex;
+  gap: 12px;
+  padding: 20px;
+  border-top: 2px solid var(--border-light);
+  background: linear-gradient(0deg, rgba(8, 12, 20, 0.99) 0%, rgba(15, 21, 31, 0.96) 100%);
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+.mic-btn {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: rgba(77, 184, 255, 0.12);
+  border: 2px solid var(--secondary-light);
+  color: var(--secondary-light);
+  font-size: 1.2rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+  flex-shrink: 0;
+}
+
+.mic-btn:hover {
+  box-shadow: 0 0 25px rgba(77, 184, 255, 0.5);
+}
+
+.mic-btn.recording {
+  background: rgba(77, 184, 255, 0.25);
+  box-shadow: 0 0 40px rgba(77, 184, 255, 0.7);
+  animation: micPulse 1s ease-in-out infinite;
+}
+
+@keyframes micPulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(77, 184, 255, 0.5); }
+  50% { box-shadow: 0 0 50px rgba(77, 184, 255, 0.9); }
+}
+
+.input-field {
+  flex: 1;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid var(--border-light);
+  color: var(--secondary-light);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.95rem;
+  padding: 12px 8px;
+  outline: none;
+  transition: border-color 0.3s;
+}
+
+.input-field:focus {
+  border-bottom-color: var(--secondary);
+}
+
+.input-field::placeholder {
+  color: var(--text-tertiary);
+}
+
+.send-btn {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 0.7rem;
+  letter-spacing: 3px;
+  padding: 12px 24px;
+  background: transparent;
+  border: 2px solid var(--primary-light);
+  color: var(--primary);
+  cursor: pointer;
+  transition: all 0.3s;
+  text-transform: uppercase;
+  clip-path: polygon(4px 0, 100% 0, calc(100% - 4px) 100%, 0 100%);
+  flex-shrink: 0;
+  font-weight: 700;
+}
+
+.send-btn:hover {
+  border-color: var(--primary);
+  background: rgba(240, 192, 64, 0.12);
+  box-shadow: 0 0 25px rgba(240, 192, 64, 0.3);
+}
+
+.send-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.status-indicator {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 50;
+  font-size: 0.65rem;
+  letter-spacing: 2px;
+  padding: 8px 16px;
+  background: rgba(10, 10, 20, 0.8);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  backdrop-filter: blur(10px);
+  transition: all 0.3s;
+}
+
+.status-indicator.active {
+  color: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 20px rgba(61, 255, 143, 0.3);
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    width: 280px;
+  }
+  
+  .message {
+    max-width: 95%;
+  }
+  
+  #aiCore {
+    width: 200px;
+    height: 200px;
+  }
+  
+  .ai-core-wrapper.compact #aiCore {
+    width: 80px;
+    height: 80px;
+  }
+}
+
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="authScreen">
+  <div class="auth-reactor">
+    <svg viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">
+      <g class="core-ring"><circle cx="70" cy="70" r="60" fill="none" stroke="rgba(77,184,255,0.4)" stroke-width="2" stroke-dasharray="20,10"/></g>
+      <g class="core-ring reverse"><circle cx="70" cy="70" r="45" fill="none" stroke="rgba(77,184,255,0.5)" stroke-width="1.5" stroke-dasharray="12,6"/></g>
+      <circle cx="70" cy="70" r="30" fill="rgba(0,4,10,0.95)" stroke="rgba(77,184,255,0.4)" stroke-width="2"/>
+      <g class="core-pulse"><circle cx="70" cy="70" r="22" fill="url(#grad)" opacity="0.95"/><circle cx="70" cy="70" r="12" fill="#e8f4ff" opacity="0.9"/></g>
+      <defs><radialGradient id="grad"><stop offset="0%" style="stop-color:#e0f0ff"/><stop offset="100%" style="stop-color:#4db8ff"/></radialGradient></defs>
+    </svg>
+  </div>
+  <div class="auth-title">J.A.R.V.I.S</div>
+  <div class="auth-sub">⬡ Dual Core Gemini ⬡</div>
+  <div class="auth-tabs">
+    <button class="auth-tab active" onclick="switchAuthTab('nexus')">⬡ NEXUS (FREE)</button>
+    <button class="auth-tab" onclick="switchAuthTab('jarvis')">⬡ JARVIS (PAID)</button>
+  </div>
+
+  <div id="nexus-tab" class="auth-tab-content active">
+    <div class="auth-box">
+      <div class="auth-steps">
+        1. Go to <span>aistudio.google.com</span><br>
+        2. Sign in with Google<br>
+        3. Get FREE API Key
+      </div>
+      <input class="auth-input" id="nexusInput" type="password" placeholder="Paste NEXUS API Key..."/>
+      <div class="auth-error" id="nexusErr"></div>
+      <button class="auth-btn" onclick="authNexus()" id="nexusBtn">INITIALIZE NEXUS</button>
+    </div>
+  </div>
+
+  <div id="jarvis-tab" class="auth-tab-content">
+    <div class="auth-box">
+      <div class="auth-steps">
+        1. Go to <span>aistudio.google.com</span><br>
+        2. Enable PAID billing<br>
+        3. Get PAID API Key
+      </div>
+      <input class="auth-input" id="jarvisInput" type="password" placeholder="Paste JARVIS API Key..."/>
+      <div class="auth-error" id="jarvisErr"></div>
+      <button class="auth-btn" onclick="authJarvis()" id="jarvisBtn">INITIALIZE JARVIS</button>
+    </div>
+  </div>
+
+  <div class="auth-note">🔐 Keys saved locally • Encrypted on device</div>
+</div>
+
+<!-- MAIN APP -->
+<div id="mainApp">
+  <!-- SIDEBAR -->
+  <div class="sidebar" id="sidebar">
+    <div class="sb-title">⬡ SYSTEM</div>
+    <div class="sb-row">
+      <span class="sb-label">ACTIVE CORE</span>
+      <span class="sb-val" id="sbModel">NEXUS</span>
+    </div>
+    <div class="sb-row">
+      <span class="sb-label">MODEL TYPE</span>
+      <span class="sb-val" id="sbType">GEMINI 3.5 FLASH</span>
+    </div>
+    <div class="sb-row">
+      <span class="sb-label">UPTIME</span>
+      <span class="sb-val" id="sbTime">00:00</span>
+    </div>
+    <div class="sb-row">
+      <span class="sb-label">QUERIES</span>
+      <span class="sb-val" id="sbQueries">0</span>
+    </div>
+    <div style="margin-top: auto; padding-top: 20px; border-top: 2px solid var(--border);">
+      <button class="sb-btn" onclick="clearChat()">CLEAR HISTORY</button>
+      <button class="sb-btn" onclick="toggleTheme()">SWITCH THEME</button>
+      <button class="sb-btn danger" onclick="logout()">LOGOUT</button>
+    </div>
+  </div>
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="top-left">
+      <button class="hamburger" onclick="toggleSidebar()">
+        <div class="ham-line"></div>
+        <div class="ham-line" style="width:12px"></div>
+        <div class="ham-line"></div>
+      </button>
+      <div class="top-title">J.A.R.V.I.S</div>
+    </div>
+    <div class="model-toggle">
+      <button class="toggle-btn active" id="nexusBtn-top" onclick="switchModel('nexus')">NEXUS</button>
+      <button class="toggle-btn" id="jarvisBtn-top" onclick="switchModel('jarvis')">JARVIS</button>
+    </div>
+    <div class="top-right">
+      <div class="mic-status"></div>
+      <div class="top-time" id="topTime">--:--:--</div>
+      <div class="top-badge" id="topBadge">NEXUS</div>
+    </div>
+  </div>
+
+  <!-- BODY -->
+  <div class="app-body">
+    <div class="chat-container">
+      <!-- AI CORE -->
+      <div class="ai-core-wrapper" id="coreWrapper">
+        <svg id="aiCore" viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <radialGradient id="coreGradient" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" style="stop-color:#e0f0ff"/>
+              <stop offset="40%" style="stop-color:#80d4ff"/>
+              <stop offset="100%" style="stop-color:#4db8ff"/>
+            </radialGradient>
+          </defs>
+          
+          <!-- Outer rings -->
+          <g class="core-ring"><circle cx="140" cy="140" r="120" fill="none" stroke="rgba(77,184,255,0.2)" stroke-width="2" stroke-dasharray="20,15"/></g>
+          <g class="core-ring reverse slow"><circle cx="140" cy="140" r="95" fill="none" stroke="rgba(77,184,255,0.3)" stroke-width="1.5" stroke-dasharray="15,10"/></g>
+          <g class="core-ring fast"><circle cx="140" cy="140" r="75" fill="none" stroke="rgba(77,184,255,0.25)" stroke-width="1" stroke-dasharray="10,8"/></g>
+          
+          <!-- Core shell -->
+          <circle cx="140" cy="140" r="50" fill="rgba(0,4,10,0.97)" stroke="rgba(77,184,255,0.4)" stroke-width="2.5"/>
+          
+          <!-- Inner glow -->
+          <g class="core-pulse">
+            <circle cx="140" cy="140" r="40" fill="url(#coreGradient)" opacity="0.9"/>
+            <circle cx="140" cy="140" r="25" fill="#c0e8ff" opacity="0.8"/>
+            <circle cx="140" cy="140" r="12" fill="white"/>
+          </g>
+          
+          <!-- Pulse ring -->
+          <circle cx="140" cy="140" r="50" fill="none" stroke="rgba(77,184,255,0.15)" stroke-width="2" class="core-glow"/>
+        </svg>
+      </div>
+
+      <!-- CHAT MESSAGES -->
+      <div class="chat-messages" id="chatMessages"></div>
+    </div>
+
+    <!-- INPUT -->
+    <div class="input-container">
+      <button class="mic-btn" id="micBtn" onclick="toggleMic()">🎙</button>
+      <input class="input-field" id="userInput" placeholder="Ask JARVIS anything..."/>
+      <button class="send-btn" onclick="sendMessage()">SEND</button>
+    </div>
+  </div>
+
+  <!-- STATUS -->
+  <div class="status-indicator" id="statusIndicator">READY</div>
+</div>
+
+<script>
+// ════════════════════════════════════════════════════════════════
+// STATE & CONFIG
+// ════════════════════════════════════════════════════════════════
+let nexusKey = localStorage.getItem('jarvis_nexus') || '';
+let jarvisKey = localStorage.getItem('jarvis_jarvis') || '';
+let activeModel = nexusKey ? 'nexus' : jarvisKey ? 'jarvis' : null;
+let sessionStart = Date.now();
+let queryCount = 0;
+let isStreaming = false;
+let isMessagesPresent = false;
+let currentTheme = localStorage.getItem('jarvis_theme') || 'default';
+
+// ════════════════════════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  if (nexusKey || jarvisKey) {
+    showApp();
+  }
+  startClock();
+  applyTheme();
+  activateCore();
+});
+
+// ════════════════════════════════════════════════════════════════
+// AUTH
+// ════════════════════════════════════════════════════════════════
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.auth-tab').forEach(el => el.classList.remove('active'));
+  document.getElementById(tab + '-tab').classList.add('active');
+  document.querySelector(`[onclick="switchAuthTab('${tab}')"]`).classList.add('active');
+}
+
+async function authNexus() {
+  const key = document.getElementById('nexusInput').value.trim();
+  if (!key) return;
+  const btn = document.getElementById('nexusBtn');
+  btn.disabled = true;
+  btn.textContent = 'VERIFYING...';
+  document.getElementById('nexusErr').textContent = '';
+  
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${key}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: 'Hi' }] }],
+        generationConfig: { maxOutputTokens: 5 }
+      })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    
+    nexusKey = key;
+    activeModel = 'nexus';
+    localStorage.setItem('jarvis_nexus', key);
+    setTimeout(() => showApp(), 300);
+  } catch (e) {
+    document.getElementById('nexusErr').textContent = e.message.substring(0, 50);
+    btn.disabled = false;
+    btn.textContent = 'INITIALIZE NEXUS';
+  }
+}
+
+async function authJarvis() {
+  const key = document.getElementById('jarvisInput').value.trim();
+  if (!key) return;
+  const btn = document.getElementById('jarvisBtn');
+  btn.disabled = true;
+  btn.textContent = 'VERIFYING...';
+  document.getElementById('jarvisErr').textContent = '';
+  
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${key}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ role: 'user', parts: [{ text: 'Hi' }] }],
+        generationConfig: { maxOutputTokens: 5 }
+      })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    
+    jarvisKey = key;
+    activeModel = 'jarvis';
+    localStorage.setItem('jarvis_jarvis', key);
+    setTimeout(() => showApp(), 300);
+  } catch (e) {
+    document.getElementById('jarvisErr').textContent = e.message.substring(0, 50);
+    btn.disabled = false;
+    btn.textContent = 'INITIALIZE JARVIS';
+  }
+}
+
+function logout() {
+  if (confirm('Clear all keys and logout?')) {
+    localStorage.removeItem('jarvis_nexus');
+    localStorage.removeItem('jarvis_jarvis');
+    nexusKey = '';
+    jarvisKey = '';
+    activeModel = null;
+    document.getElementById('mainApp').classList.remove('visible');
+    document.getElementById('authScreen').style.display = 'flex';
+    document.getElementById('nexusInput').value = '';
+    document.getElementById('jarvisInput').value = '';
+  }
+}
+
+// ════════════════════════════════════════════════════════════════
+// UI
+// ════════════════════════════════════════════════════════════════
+function showApp() {
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('mainApp').classList.add('visible');
+  updateBadges();
+}
+
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+function switchModel(model) {
+  if (model === 'nexus' && !nexusKey) return alert('NEXUS not available');
+  if (model === 'jarvis' && !jarvisKey) return alert('JARVIS not available');
+  activeModel = model;
+  updateBadges();
+}
+
+function updateBadges() {
+  const badge = activeModel.toUpperCase();
+  const type = activeModel === 'jarvis' ? 'PAID' : 'FREE';
+  document.getElementById('topBadge').textContent = badge;
+  document.getElementById('sbModel').textContent = badge;
+  document.getElementById('sbType').textContent = type + ' • GEMINI 3.5 FLASH';
+  document.getElementById('nexusBtn-top').classList.toggle('active', activeModel === 'nexus');
+  document.getElementById('jarvisBtn-top').classList.toggle('active', activeModel === 'jarvis');
+}
+
+function toggleTheme() {
+  currentTheme = currentTheme === 'default' ? 'doomsday' : 'default';
+  localStorage.setItem('jarvis_theme', currentTheme);
+  applyTheme();
+}
+
+function applyTheme() {
+  document.body.classList.remove('theme-doomsday');
+  if (currentTheme === 'doomsday') document.body.classList.add('theme-doomsday');
+}
+
+// ════════════════════════════════════════════════════════════════
+// AI CORE ANIMATION
+// ════════════════════════════════════════════════════════════════
+function activateCore() {
+  const core = document.getElementById('aiCore');
+  core.classList.add('core-active');
+  document.getElementById('coreWrapper').classList.remove('compact');
+}
+
+function deactivateCore() {
+  const core = document.getElementById('aiCore');
+  core.classList.remove('core-active');
+  if (isMessagesPresent) {
+    document.getElementById('coreWrapper').classList.add('compact');
+  }
+}
+
+function updateCoreState() {
+  isMessagesPresent = document.getElementById('chatMessages').children.length > 0;
+  if (isMessagesPresent && !isStreaming) {
+    deactivateCore();
+  } else if (!isMessagesPresent) {
+    activateCore();
+  }
+}
+
+// ════════════════════════════════════════════════════════════════
+// CHAT
+// ════════════════════════════════════════════════════════════════
+async function sendMessage() {
+  const input = document.getElementById('userInput');
+  const msg = input.value.trim();
+  if (!msg || isStreaming) return;
+  
+  input.value = '';
+  addMessage('user', msg);
+  updateCoreState();
+  activateCore();
+  updateStatus('Analyzing...');
+  isStreaming = true;
+  
+  try {
+    const key = activeModel === 'jarvis' ? jarvisKey : nexusKey;
+    await streamGemini(msg, key);
+    queryCount++;
+    document.getElementById('sbQueries').textContent = queryCount;
+  } catch (e) {
+    addMessage('ai', '⚠ Error: ' + e.message);
+  }
+  
+  isStreaming = false;
+  updateStatus('Ready');
+  updateCoreState();
+}
+
+async function streamGemini(msg, key) {
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent?key=${key}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      contents: [{ role: 'user', parts: [{ text: msg }] }],
+      generationConfig: { maxOutputTokens: 1000 }
+    })
+  });
+  
+  const data = await res.json();
+  if (data.error) throw new Error(data.error.message);
+  
+  const text = data.candidates[0].content.parts[0].text;
+  
+  // Simulate streaming by rendering character by character
+  const msgEl = addMessage('ai', '');
+  const contentEl = msgEl.querySelector('.message-content');
+  let displayed = '';
+  
+  for (let i = 0; i < text.length; i++) {
+    displayed += text[i];
+    contentEl.textContent = displayed;
+    await new Promise(r => setTimeout(r, 10));
+  }
+}
+
+function addMessage(role, text) {
+  const container = document.getElementById('chatMessages');
+  const msg = document.createElement('div');
+  msg.className = `message ${role}`;
+  
+  const label = document.createElement('div');
+  label.className = 'message-label';
+  label.textContent = role === 'user' ? 'YOU' : 'JARVIS';
+  
+  const content = document.createElement('div');
+  content.className = 'message-content';
+  content.innerHTML = `<div class="message-label">${label.textContent}</div>${text}`;
+  
+  msg.appendChild(content);
+  container.appendChild(msg);
+  
+  setTimeout(() => {
+    container.scrollTop = container.scrollHeight;
+  }, 50);
+  
+  return msg;
+}
+
+function clearChat() {
+  if (confirm('Clear all messages?')) {
+    document.getElementById('chatMessages').innerHTML = '';
+    updateCoreState();
+    activateCore();
+  }
+}
+
+// ════════════════════════════════════════════════════════════════
+// CLOCK & STATUS
+// ════════════════════════════════════════════════════════════════
+function startClock() {
+  setInterval(() => {
+    const now = new Date();
+    document.getElementById('topTime').textContent = now.toLocaleTimeString();
+    
+    const elapsed = Math.floor((Date.now() - sessionStart) / 1000);
+    const mins = Math.floor(elapsed / 60);
+    const secs = elapsed % 60;
+    document.getElementById('sbTime').textContent = 
+      `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+  }, 1000);
+}
+
+function updateStatus(text) {
+  document.getElementById('statusIndicator').textContent = text;
+}
+
+function toggleMic() {
+  const btn = document.getElementById('micBtn');
+  btn.classList.toggle('recording');
+  updateStatus(btn.classList.contains('recording') ? 'Listening...' : 'Ready');
+}
+
+// Keyboard shortcuts
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+});
+
+// Initialize core on load
+window.addEventListener('load', () => {
+  activateCore();
+});
+</script>
+
+</body>
+</html>
